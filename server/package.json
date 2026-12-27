@@ -17,10 +17,5 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
-  },
-  "overrides": {
-    "nodemon": {
-      "minimatch": "^10.2.7"
-    }
   }
 }
