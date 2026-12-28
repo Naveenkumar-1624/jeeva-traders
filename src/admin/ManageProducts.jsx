@@ -37,7 +37,17 @@ export default function ManageProducts() {
     try {
       setError("");
 
-      const response = await api.get("/", { signal });
+      const response = await api.get("/", {
+        signal,
+        params: {
+          _t: Date.now(),
+        },
+        headers: {
+          "Cache-Control": "no-cache",
+          Pragma: "no-cache",
+        },
+      });
+
       const data = response.data;
 
       const productList = Array.isArray(data)
@@ -60,6 +70,7 @@ export default function ManageProducts() {
     }
   }, []);
 
+  // Initial product loading
   // Initial product loading
   useEffect(() => {
     const controller = new AbortController();
