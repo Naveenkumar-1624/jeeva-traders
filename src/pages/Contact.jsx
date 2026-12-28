@@ -1,9 +1,16 @@
 import { useState } from "react";
 import { MapPin, Phone, MessageCircle, Clock, Send, Store } from "lucide-react";
 
-const WHATSAPP_NUMBER = "919486491495";
+const WHATSAPP_NUMBERS = [
+  { label: "+91 94864 91495", number: "919486491495" },
+  { label: "+91 87784 81654", number: "918778481654" },
+];
 
 export default function Contact() {
+  const [selectedWhatsApp, setSelectedWhatsApp] = useState(
+    WHATSAPP_NUMBERS[0].number,
+  );
+
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -32,7 +39,7 @@ Enquiry:
 ${formData.message}
     `;
 
-    const whatsappURL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    const whatsappURL = `https://wa.me/${selectedWhatsApp}?text=${encodeURIComponent(message)}`;
 
     window.open(whatsappURL, "_blank", "noopener,noreferrer");
   };
@@ -49,7 +56,6 @@ ${formData.message}
       </div>
 
       <div className="contact-layout">
-        {/* LEFT SIDE */}
         <section className="contact-info">
           <h2>Get in Touch</h2>
           <p className="contact-description">
@@ -73,9 +79,12 @@ ${formData.message}
               <Phone size={23} />
             </div>
             <div>
-              <h3>Phone Number</h3>
-              <p>+91 94864 91495</p>
-              <a href="tel:+919486491495">Call Now</a>
+              <h3>Phone Numbers</h3>
+              {WHATSAPP_NUMBERS.map((item) => (
+                <p key={item.number}>
+                  <a href={`tel:+${item.number}`}>{item.label}</a>
+                </p>
+              ))}
             </div>
           </div>
 
@@ -85,14 +94,19 @@ ${formData.message}
             </div>
             <div>
               <h3>WhatsApp</h3>
-              <p>Send product and order enquiries.</p>
-              <a
-                href={`https://wa.me/${WHATSAPP_NUMBER}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Chat on WhatsApp
-              </a>
+              <p>Choose a number to send your enquiry.</p>
+
+              {WHATSAPP_NUMBERS.map((item) => (
+                <p key={item.number}>
+                  <a
+                    href={`https://wa.me/${item.number}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Chat on WhatsApp - {item.label}
+                  </a>
+                </p>
+              ))}
             </div>
           </div>
 
@@ -111,14 +125,13 @@ ${formData.message}
             className="contact-map-link"
             href="https://www.google.com/maps/search/?api=1&query=ABC+Textiles+Market+Bargur+Tamil+Nadu"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
             <MapPin size={19} />
             Find Our Shop on Google Maps
           </a>
         </section>
 
-        {/* RIGHT SIDE */}
         <section className="contact-form-card">
           <h2>Send Us an Enquiry</h2>
           <p>Fill in the details below. Your enquiry will open in WhatsApp.</p>
@@ -168,6 +181,19 @@ ${formData.message}
               onChange={handleChange}
               required
             />
+
+            <label htmlFor="whatsapp-number">Send Enquiry To</label>
+            <select
+              id="whatsapp-number"
+              value={selectedWhatsApp}
+              onChange={(e) => setSelectedWhatsApp(e.target.value)}
+            >
+              {WHATSAPP_NUMBERS.map((item) => (
+                <option key={item.number} value={item.number}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
 
             <button type="submit" className="contact-submit-btn">
               <Send size={18} />

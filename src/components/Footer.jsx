@@ -28,7 +28,36 @@ export default function Footer() {
           <h3>Visit Our Shop</h3>
           <p>ABC Market, Shop No. 47</p>
           <p>Bargur, Tamil Nadu, India</p>
-          <p>WhatsApp: +91 9486491495</p>
+
+          <h3>Contact Numbers</h3>
+          <p>
+            <a href="tel:+919486491495">+91 94864 91495</a>
+          </p>
+          <p>
+            <a href="tel:+918778481654">+91 87784 81654</a>
+          </p>
+
+          <h3>WhatsApp</h3>
+          <p>
+            <a
+              href="https://wa.me/919486491495"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WhatsApp - 94864 91495
+            </a>
+          </p>
+          <p>
+            <a
+              href="https://wa.me/918778481654"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WhatsApp - 87784 81654
+            </a>
+          </p>
+
+          <p>Email: info@jeevatraders.com</p>
         </div>
       </div>
 

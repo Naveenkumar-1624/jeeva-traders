@@ -10,7 +10,10 @@ import {
   MessageCircle,
 } from "lucide-react";
 
-const SHOP_WHATSAPP_NUMBER = "917010164344";
+const SHOP_WHATSAPP_NUMBERS = [
+  { label: "+91 94864 91495", number: "919486491495" },
+  { label: "+91 87784 81654", number: "918778481654" },
+];
 
 const trackingSteps = [
   {
@@ -62,7 +65,7 @@ const getOrderStatus = (order) =>
   String(order.orderStatus || order.status || "PLACED").toUpperCase();
 
 // WhatsApp order details
-const sendOrderToWhatsApp = (order) => {
+const sendOrderToWhatsApp = (order, whatsappNumber) => {
   const products = getOrderProducts(order);
 
   const productDetails = products
@@ -74,8 +77,7 @@ const sendOrderToWhatsApp = (order) => {
     )
     .join("\n");
 
-  const message = `
-Hello Jeeva Traders,
+  const message = `Hello Jeeva Traders,
 
 I want to know about my order.
 
@@ -89,10 +91,9 @@ ${productDetails}
 
 Total Amount: ${formatPrice(order.totalAmount)}
 
-Thank you.
-`;
+Thank you.`;
 
-  const whatsappUrl = `https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
     message,
   )}`;
 
@@ -137,6 +138,20 @@ const downloadInvoice = (order) => {
     doc.setTextColor(60, 60, 60);
 
     doc.text("ABC Textiles Market, Shop No. 47, Bargur", 105, y, {
+      align: "center",
+    });
+
+    y += 6;
+
+    doc.setFontSize(8);
+
+    doc.text("Phone: +91 94864 91495 | +91 87784 81654", 105, y, {
+      align: "center",
+    });
+
+    y += 5;
+
+    doc.text("WhatsApp: +91 94864 91495 | +91 87784 81654", 105, y, {
       align: "center",
     });
 
@@ -187,12 +202,15 @@ const downloadInvoice = (order) => {
       doc.setTextColor(255, 255, 255);
 
       doc.text("Product", 18, y + 1);
+
       doc.text("Qty", 116, y + 1, {
         align: "center",
       });
+
       doc.text("Unit Price", 151, y + 1, {
         align: "right",
       });
+
       doc.text("Subtotal", 192, y + 1, {
         align: "right",
       });
@@ -299,10 +317,6 @@ export default function Orders() {
 
   const fetchOrders = useCallback(async (isManualRefresh = false) => {
     try {
-      // Yield before updating state so the effect does not
-      // trigger synchronous state updates.
-      await Promise.resolve();
-
       if (isManualRefresh) {
         setRefreshing(true);
       }
@@ -344,8 +358,41 @@ export default function Orders() {
     let isMounted = true;
 
     const loadOrders = async () => {
-      if (isMounted) {
-        await fetchOrders();
+      try {
+        const token = localStorage.getItem("jt-token");
+
+        if (!token) {
+          throw new Error("Please login to view your orders.");
+        }
+
+        const response = await fetch("/api/orders/my-orders", {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Unable to fetch orders.");
+        }
+
+        const fetchedOrders = Array.isArray(data) ? data : data.orders || [];
+
+        if (isMounted) {
+          setOrders(fetchedOrders);
+          setError("");
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(err.message || "Something went wrong.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
@@ -357,7 +404,7 @@ export default function Orders() {
       isMounted = false;
       clearInterval(interval);
     };
-  }, [fetchOrders]);
+  }, []);
 
   if (loading) {
     return (
@@ -533,13 +580,18 @@ export default function Orders() {
                   Download Invoice
                 </button>
 
-                <button
-                  className="whatsapp-btn"
-                  onClick={() => sendOrderToWhatsApp(order)}
-                >
-                  <MessageCircle size={17} />
-                  Contact on WhatsApp
-                </button>
+                <div className="whatsapp-options">
+                  {SHOP_WHATSAPP_NUMBERS.map((item) => (
+                    <button
+                      className="whatsapp-btn"
+                      key={item.number}
+                      onClick={() => sendOrderToWhatsApp(order, item.number)}
+                    >
+                      <MessageCircle size={17} />
+                      WhatsApp {item.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           );
