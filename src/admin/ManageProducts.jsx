@@ -50,19 +50,37 @@ export default function ManageProducts() {
 
       const data = response.data;
 
+      // DEBUG: Check API response in browser Console
+      console.log("PRODUCT DEBUG:", {
+        isArray: Array.isArray(data),
+        length: data?.length,
+        data: data,
+      });
+
       const productList = Array.isArray(data)
         ? data
-        : Array.isArray(data.products)
+        : Array.isArray(data?.products)
           ? data.products
-          : Array.isArray(data.data)
+          : Array.isArray(data?.data)
             ? data.data
             : [];
+
+      console.log("PRODUCT LIST DEBUG:", {
+        count: productList.length,
+        products: productList,
+      });
 
       setProducts(productList);
     } catch (err) {
       if (err.code === "ERR_CANCELED") return;
 
-      setError(err.response?.data?.message || "Unable to load products.");
+      console.error("PRODUCT API ERROR:", err);
+
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          "Unable to load products.",
+      );
     } finally {
       if (!signal?.aborted) {
         setLoading(false);
@@ -70,7 +88,6 @@ export default function ManageProducts() {
     }
   }, []);
 
-  // Initial product loading
   // Initial product loading
   useEffect(() => {
     const controller = new AbortController();
@@ -184,6 +201,8 @@ export default function ManageProducts() {
       resetForm();
       await loadProducts();
     } catch (err) {
+      console.error("SAVE PRODUCT ERROR:", err);
+
       setError(err.response?.data?.message || "Unable to save product.");
     } finally {
       setSaving(false);
@@ -222,6 +241,8 @@ export default function ManageProducts() {
 
       setMessage(`${product.name} deleted successfully!`);
     } catch (err) {
+      console.error("DELETE PRODUCT ERROR:", err);
+
       setError(err.response?.data?.message || "Unable to delete product.");
     } finally {
       setDeletingId("");
