@@ -361,7 +361,10 @@ export default function ManageProducts() {
       </section>
 
       <section>
-        <h2>Product Inventory ({products.length})</h2>
+        <h2>
+          Product Inventory ({products.length}) | Loading: {String(loading)} |
+          Filtered: {filteredProducts.length}
+        </h2>
 
         <label htmlFor="product-search">Search products</label>
 
